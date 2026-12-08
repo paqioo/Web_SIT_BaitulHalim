@@ -301,5 +301,4 @@ export default function Header({ initialSession, logo }: HeaderProps) {
       </div>
     </>
   );
-  );
 }
