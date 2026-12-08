@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { List, X, CaretDown, SignOut, User, Gear } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
@@ -43,9 +43,19 @@ export default function Header({ initialSession, logo }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [session] = useState<UserSession | null>(initialSession);
+  const menuHistoryState = useRef(false);
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
+
+    const onPopState = () => {
+      if (menuHistoryState.current) {
+        menuHistoryState.current = false;
+        setMobileOpen(false);
+      }
+    };
+
+    window.addEventListener("popstate", onPopState);
 
     const onScroll = () => {
       const currentScrollY = window.scrollY;
@@ -55,7 +65,10 @@ export default function Header({ initialSession, logo }: HeaderProps) {
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("popstate", onPopState);
+    };
   }, []);
 
   const getInitials = (name: string) => {
@@ -63,6 +76,26 @@ export default function Header({ initialSession, logo }: HeaderProps) {
     return parts.length >= 2
       ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
       : parts[0].substring(0, 2).toUpperCase();
+  };
+
+  const closeMobileMenu = () => {
+    if (menuHistoryState.current) {
+      menuHistoryState.current = false;
+      window.history.back();
+    } else {
+      setMobileOpen(false);
+    }
+  };
+
+  const toggleMobileMenu = () => {
+    if (mobileOpen) {
+      closeMobileMenu();
+      return;
+    }
+
+    window.history.pushState({ mobileMenu: true }, "", window.location.href);
+    menuHistoryState.current = true;
+    setMobileOpen(true);
   };
 
   return (
@@ -212,7 +245,7 @@ export default function Header({ initialSession, logo }: HeaderProps) {
           )}
 
           <button
-            onClick={() => setMobileOpen(!mobileOpen)}
+            onClick={toggleMobileMenu}
             className="flex h-10 w-10 items-center justify-center rounded-xl text-[#1a1a2e] transition-colors hover:bg-[#068ec5]/5 lg:hidden"
           >
             {mobileOpen ? <X size={22} weight="bold" /> : <List size={22} weight="bold" />}
@@ -242,7 +275,7 @@ export default function Header({ initialSession, logo }: HeaderProps) {
                   <Link
                     key={child.label}
                     href={child.href}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={closeMobileMenu}
                     className="text-base font-medium text-[#1a1a2e]/70 transition-colors hover:text-[#068ec5]"
                   >
                     {child.label}
@@ -253,7 +286,7 @@ export default function Header({ initialSession, logo }: HeaderProps) {
               <Link
                 key={item.label}
                 href={item.href}
-                onClick={() => setMobileOpen(false)}
+                onClick={closeMobileMenu}
                 className="text-2xl font-semibold text-[#1a1a2e] transition-colors hover:text-[#068ec5]"
                 style={{ transitionDelay: `${i * 60}ms` }}
               >

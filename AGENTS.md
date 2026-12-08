@@ -292,3 +292,10 @@ Urutan langkah yang sudah dikerjakan lewat screenshot (jangan diulang):
 2. Test image upload di `/berita/buat` prod — pastikan bisa upload
 3. Monitor untuk runtime errors
 4. Jika ada issues, debug dari logs Vercel / browser console
+
+## Log Percakapan (2026-12-08)
+
+- PRD.md dibaca dan dijadikan acuan utama untuk navigasi global, terutama perilaku Header dan akses publik.
+- Memperbaiki tombol Back browser saat menu mobile Header terbuka: menu membuat history entry sementara, tombol Back menutup menu tanpa meninggalkan halaman.
+- Build produksi berhasil; lint masih memiliki 9 error dan 20 warning pre-existing di komponen TipTap.
+
