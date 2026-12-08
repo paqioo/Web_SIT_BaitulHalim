@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { List, X, CaretDown, SignOut, User, Gear } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
@@ -43,19 +43,9 @@ export default function Header({ initialSession, logo }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [session] = useState<UserSession | null>(initialSession);
-  const menuHistoryState = useRef(false);
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
-
-    const onPopState = () => {
-      if (menuHistoryState.current) {
-        menuHistoryState.current = false;
-        setMobileOpen(false);
-      }
-    };
-
-    window.addEventListener("popstate", onPopState);
 
     const onScroll = () => {
       const currentScrollY = window.scrollY;
@@ -67,7 +57,6 @@ export default function Header({ initialSession, logo }: HeaderProps) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("popstate", onPopState);
     };
   }, []);
 
@@ -78,25 +67,7 @@ export default function Header({ initialSession, logo }: HeaderProps) {
       : parts[0].substring(0, 2).toUpperCase();
   };
 
-  const closeMobileMenu = () => {
-    if (menuHistoryState.current) {
-      menuHistoryState.current = false;
-      window.history.back();
-    } else {
-      setMobileOpen(false);
-    }
-  };
-
-  const toggleMobileMenu = () => {
-    if (mobileOpen) {
-      closeMobileMenu();
-      return;
-    }
-
-    window.history.pushState({ mobileMenu: true }, "", window.location.href);
-    menuHistoryState.current = true;
-    setMobileOpen(true);
-  };
+  const closeMobileMenu = () => setMobileOpen(false);
 
   return (
     <>
@@ -247,7 +218,7 @@ export default function Header({ initialSession, logo }: HeaderProps) {
             )}
 
             <button
-              onClick={toggleMobileMenu}
+              onClick={() => setMobileOpen((isOpen) => !isOpen)}
               className="flex h-10 w-10 items-center justify-center rounded-xl text-[#1a1a2e] transition-colors hover:bg-[#068ec5]/5 lg:hidden"
             >
               {mobileOpen ? <X size={22} weight="bold" /> : <List size={22} weight="bold" />}
@@ -258,46 +229,44 @@ export default function Header({ initialSession, logo }: HeaderProps) {
 
       <div
         className={cn(
-          "fixed inset-0 z-[100] bg-white transition-all duration-300 ease-in-out lg:hidden",
+          "fixed inset-x-0 top-[72px] z-40 overflow-hidden border-t border-slate-100 bg-white shadow-[0_12px_24px_rgba(15,23,42,0.10)] transition-all duration-200 lg:hidden",
           mobileOpen
-            ? "pointer-events-auto opacity-100 translate-y-0"
-            : "pointer-events-none opacity-0 -translate-y-full"
+            ? "pointer-events-auto max-h-[calc(100dvh-72px)] opacity-100"
+            : "pointer-events-none max-h-0 opacity-0"
         )}
       >
-        <div className="flex h-full flex-col items-center justify-center gap-6 px-8">
-          {navItems.map((item, i) =>
+        <nav className="mx-auto flex max-w-[1400px] flex-col gap-1 overflow-y-auto px-6 py-4">
+          {navItems.map((item) =>
             item.children ? (
-              <div key={item.label} className="flex flex-col items-center gap-3">
-                <span
-                  className="text-lg font-semibold text-[#1a1a2e]/40"
-                  style={{ transitionDelay: `${i * 60}ms` }}
-                >
+              <div key={item.label} className="flex flex-col py-2">
+                <span className="px-4 text-xs font-semibold uppercase tracking-wider text-slate-400">
                   {item.label}
                 </span>
-                {item.children.map((child) => (
-                  <Link
-                    key={child.label}
-                    href={child.href}
-                    onClick={closeMobileMenu}
-                    className="text-base font-medium text-[#1a1a2e]/70 transition-colors hover:text-[#068ec5]"
-                  >
-                    {child.label}
-                  </Link>
-                ))}
+                <div className="mt-1 flex flex-col pl-3">
+                  {item.children.map((child) => (
+                    <Link
+                      key={child.label}
+                      href={child.href}
+                      onClick={closeMobileMenu}
+                      className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-sky-50 hover:text-sky-600"
+                    >
+                      {child.label}
+                    </Link>
+                  ))}
+                </div>
               </div>
             ) : (
               <Link
                 key={item.label}
                 href={item.href}
                 onClick={closeMobileMenu}
-                className="text-2xl font-semibold text-[#1a1a2e] transition-colors hover:text-[#068ec5]"
-                style={{ transitionDelay: `${i * 60}ms` }}
+                className="rounded-xl px-4 py-2.5 text-base font-semibold text-slate-800 transition-colors hover:bg-sky-50 hover:text-sky-600"
               >
                 {item.label}
               </Link>
             )
           )}
-        </div>
+        </nav>
       </div>
     </>
   );
