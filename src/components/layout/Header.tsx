@@ -102,7 +102,8 @@ export default function Header({ initialSession, logo }: HeaderProps) {
     <header
       className={cn(
         "fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md shadow-[0_1px_0_rgba(0,0,0,0.05)] transition-all duration-500",
-        hidden && "-translate-y-full",
+        hidden && !mobileOpen && "-translate-y-full",
+        mobileOpen && "!translate-y-0",
         scrolled && !hidden && "shadow-[0_2px_20px_rgba(0,0,0,0.06)]"
       )}
     >
