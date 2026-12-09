@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+﻿import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
@@ -57,41 +57,58 @@ export default async function UnitPage({ params }: Props) {
   const unit = slug.toUpperCase() as string;
   const unitLabel = unit === "TKIT" ? "TKIT" : unit === "SDIT" ? "SDIT" : "SMPIT";
 
-  const [sambutan, visi, misi, pendidik, berprestasi, galeri, berita] =
-    await Promise.all([
-      prisma.webContent.findUnique({
-        where: { key: `${slug}_sambutan` },
-      }),
-      prisma.webContent.findUnique({
-        where: { key: `${slug}_visi` },
-      }),
-      prisma.webContent.findUnique({
-        where: { key: `${slug}_misi` },
-      }),
-      prisma.tenagaPendidik.findMany({
-        where: { unitId: unit },
-        orderBy: { sortOrder: "asc" },
-      }),
-      prisma.muridBerprestasi.findMany({
-        where: { unitId: unit },
-        orderBy: { sortOrder: "asc" },
-      }),
-      prisma.gallery.findMany({
-        where: { section: unit },
-        take: 6,
-        orderBy: { createdAt: "desc" },
-      }),
-      prisma.postBerita.findMany({
-        where: { status: "Published" },
-        take: 3,
-        orderBy: { publishedAt: "desc" },
-        include: {
-          author: {
-            include: { masterData: { select: { namaLengkap: true } } },
+  let sambutan: { value: string } | null = null;
+  let visi: { value: string } | null = null;
+  let misi: { value: string } | null = null;
+  let pendidik: { id: number; nama: string; jabatan: string; deskripsi: string | null; fotoUrl: string | null }[] = [];
+  let berprestasi: { id: number; nama: string; prestasi: string; deskripsi: string | null }[] = [];
+  let galeri: { id: number; judul: string; fotoUrl: string }[] = [];
+  let berita: {
+    id: number;
+    headline: string;
+    author: { masterData: { namaLengkap: string } | null } | null;
+  }[] = [];
+
+  try {
+    [sambutan, visi, misi, pendidik, berprestasi, galeri, berita] =
+      await Promise.all([
+        prisma.webContent.findUnique({
+          where: { key: `${slug}_sambutan` },
+        }),
+        prisma.webContent.findUnique({
+          where: { key: `${slug}_visi` },
+        }),
+        prisma.webContent.findUnique({
+          where: { key: `${slug}_misi` },
+        }),
+        prisma.tenagaPendidik.findMany({
+          where: { unitId: unit },
+          orderBy: { sortOrder: "asc" },
+        }),
+        prisma.muridBerprestasi.findMany({
+          where: { unitId: unit },
+          orderBy: { sortOrder: "asc" },
+        }),
+        prisma.gallery.findMany({
+          where: { section: unit },
+          take: 6,
+          orderBy: { createdAt: "desc" },
+          select: { id: true, judul: true, fotoUrl: true },
+        }),
+        prisma.postBerita.findMany({
+          where: { status: "Published" },
+          take: 3,
+          orderBy: { publishedAt: "desc" },
+          include: {
+            author: {
+              include: { masterData: { select: { namaLengkap: true } } },
+            },
           },
-        },
-      }),
-    ]);
+        }),
+      ]);
+  } catch (error) {
+    console.error(`Error fetching unit page ${slug}:`, error);
+  }
 
   return (
     <>
