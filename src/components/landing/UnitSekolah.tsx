@@ -1,7 +1,10 @@
-// From Uiverse.io by oneMoreYeti - https://uiverse.io/oneMoreYeti/witty-warthog-6
+﻿// From Uiverse.io by oneMoreYeti - https://uiverse.io/oneMoreYeti/witty-warthog-6
 // MIT License, Copyright (c) arshshaikh06, arshshaikh06 (Arsh Shaikh), oneMoreYeti (oneMoreYeti)
+"use client";
+
 import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { useEffect, useRef, useState } from "react";
 
 const units = [
   {
@@ -28,6 +31,37 @@ const units = [
 ];
 
 export default function UnitSekolah() {
+  const [activeUnit, setActiveUnit] = useState<string | null>(null);
+  const paletteRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!activeUnit) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!paletteRef.current?.contains(event.target as Node)) {
+        setActiveUnit(null);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [activeUnit]);
+
+  const handleCardClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    unitName: string,
+  ) => {
+    const isCoarse = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+    const isStacked = window.matchMedia("(max-width: 767px)").matches;
+
+    if (!isCoarse || isStacked) return;
+
+    if (activeUnit !== unitName) {
+      event.preventDefault();
+      setActiveUnit(unitName);
+    }
+  };
+
   return (
     <section className="py-24 bg-white">
       <div className="mx-auto max-w-[1400px] px-6 lg:px-8">
@@ -43,13 +77,14 @@ export default function UnitSekolah() {
           </p>
         </div>
 
-        <div className="unit-palette mt-16">
+        <div className="unit-palette mt-16" ref={paletteRef}>
           {units.map((unit) => (
             <Link
               key={unit.name}
               href={unit.href}
-              className="unit-palette__card"
+              className={`unit-palette__card${activeUnit === unit.name ? " is-active" : ""}`}
               style={{ backgroundColor: unit.color }}
+              onClick={(event) => handleCardClick(event, unit.name)}
             >
               <div className="unit-palette__content">
                 <span className="unit-palette__badge">{unit.name}</span>

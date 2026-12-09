@@ -80,7 +80,7 @@ html {
   transition: flex 0.3s ease-out, box-shadow 0.3s ease-out;
 }
 
-.unit-palette__card:hover,
+.unit-palette__card.is-active,
 .unit-palette__card:focus-visible {
   z-index: 1;
   flex: 2;
@@ -145,9 +145,21 @@ html {
   transition: opacity 0.1s linear;
 }
 
-.unit-palette__card:hover .unit-palette__arrow,
+.unit-palette__card.is-active .unit-palette__arrow,
 .unit-palette__card:focus-visible .unit-palette__arrow {
   opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .unit-palette__card:hover {
+    z-index: 1;
+    flex: 2;
+    box-shadow: rgba(15, 23, 42, 0.2) 0 7px 29px;
+  }
+
+  .unit-palette__card:hover .unit-palette__arrow {
+    opacity: 1;
+  }
 }
 
 @media (max-width: 767px) {
@@ -160,7 +172,8 @@ html {
 
   .unit-palette__card,
   .unit-palette__card:hover,
-  .unit-palette__card:focus-visible {
+  .unit-palette__card:focus-visible,
+  .unit-palette__card.is-active {
     min-height: 250px;
     flex: none;
     border-radius: 1.5rem;
