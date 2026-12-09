@@ -1,3 +1,5 @@
+// From Uiverse.io by oneMoreYeti - https://uiverse.io/oneMoreYeti/witty-warthog-6
+// MIT License, Copyright (c) arshshaikh06, arshshaikh06 (Arsh Shaikh), oneMoreYeti (oneMoreYeti)
 import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 
@@ -7,24 +9,21 @@ const units = [
     fullName: "Taman Kanak-Kanak Islam Terpadu",
     desc: "Membina keceriaan dan pondasi keimanan anak usia dini.",
     href: "/unit/tkit",
-    color: "from-amber-500/10 to-amber-600/5 hover:border-amber-500/30",
-    badgeColor: "bg-amber-500/10 text-amber-600",
+    color: "#e9c46a",
   },
   {
     name: "SDIT",
     fullName: "Sekolah Dasar Islam Terpadu",
     desc: "Membangun kecerdasan spiritual dan intelektual dasar.",
     href: "/unit/sdit",
-    color: "from-[#068ec5]/10 to-[#068ec5]/5 hover:border-[#068ec5]/30",
-    badgeColor: "bg-[#068ec5]/10 text-[#068ec5]",
+    color: "#2a9d8f",
   },
   {
     name: "SMPIT",
     fullName: "Sekolah Menengah Pertama Islam Terpadu",
     desc: "Membentuk kemandirian dan kepemimpinan akhlak mulia.",
     href: "/unit/smpit",
-    color: "from-emerald-500/10 to-emerald-600/5 hover:border-emerald-500/30",
-    badgeColor: "bg-emerald-500/10 text-emerald-600",
+    color: "#264653",
   },
 ];
 
@@ -44,31 +43,24 @@ export default function UnitSekolah() {
           </p>
         </div>
 
-        <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-3">
+        <div className="unit-palette mt-16">
           {units.map((unit) => (
             <Link
               key={unit.name}
               href={unit.href}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-[2rem] border border-[#e2e8f0] bg-gradient-to-br ${unit.color} p-8 transition-all duration-300 hover:shadow-lg`}
+              className="unit-palette__card"
+              style={{ backgroundColor: unit.color }}
             >
-              <div>
-                <div className="flex items-start justify-between">
-                  <span className={`rounded-xl px-3 py-1 text-xs font-bold ${unit.badgeColor}`}>
-                    {unit.name}
-                  </span>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white border border-[#e2e8f0] opacity-0 transition-opacity group-hover:opacity-100">
-                    <ArrowUpRight size={18} className="text-[#1a1a2e]" />
-                  </div>
-                </div>
-                <h3 className="mt-8 text-2xl font-bold text-[#1a1a2e]">
-                  {unit.fullName}
-                </h3>
-                <p className="mt-3 text-sm text-[#64748b]">
-                  {unit.desc}
-                </p>
+              <div className="unit-palette__content">
+                <span className="unit-palette__badge">{unit.name}</span>
+                <h3 className="unit-palette__title">{unit.fullName}</h3>
+                <p className="unit-palette__description">{unit.desc}</p>
+                <span className="unit-palette__link">
+                  Kunjungi Halaman Unit <ArrowUpRight size={15} weight="bold" />
+                </span>
               </div>
-              <span className="mt-8 text-xs font-semibold text-[#068ec5] flex items-center gap-1 group-hover:underline">
-                Kunjungi Halaman Unit &rarr;
+              <span className="unit-palette__arrow" aria-hidden="true">
+                <ArrowUpRight size={18} />
               </span>
             </Link>
           ))}

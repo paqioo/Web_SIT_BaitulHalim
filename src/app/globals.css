@@ -58,3 +58,111 @@ html {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+.unit-palette {
+  display: flex;
+  min-height: 300px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 2rem;
+  gap: 1px;
+}
+
+.unit-palette__card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: stretch;
+  padding: 2rem;
+  color: #fff;
+  text-decoration: none;
+  transition: flex 0.3s ease-out, box-shadow 0.3s ease-out;
+}
+
+.unit-palette__card:hover,
+.unit-palette__card:focus-visible {
+  z-index: 1;
+  flex: 2;
+  box-shadow: rgba(15, 23, 42, 0.2) 0 7px 29px;
+}
+
+.unit-palette__content {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.unit-palette__badge {
+  width: fit-content;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.2);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.unit-palette__title {
+  max-width: 24rem;
+  margin-top: 3rem;
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.unit-palette__description {
+  max-width: 25rem;
+  margin-top: 0.75rem;
+  color: rgb(255 255 255 / 0.8);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.unit-palette__link {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 2rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.unit-palette__arrow {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  display: flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.15);
+  opacity: 0;
+  transition: opacity 0.1s linear;
+}
+
+.unit-palette__card:hover .unit-palette__arrow,
+.unit-palette__card:focus-visible .unit-palette__arrow {
+  opacity: 1;
+}
+
+@media (max-width: 767px) {
+  .unit-palette {
+    min-height: 0;
+    flex-direction: column;
+    gap: 0.75rem;
+    overflow: visible;
+  }
+
+  .unit-palette__card,
+  .unit-palette__card:hover,
+  .unit-palette__card:focus-visible {
+    min-height: 250px;
+    flex: none;
+    border-radius: 1.5rem;
+  }
+}
